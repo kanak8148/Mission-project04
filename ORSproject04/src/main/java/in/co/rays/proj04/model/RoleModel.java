@@ -33,6 +33,14 @@ public class RoleModel extends BaseModel<RoleBean> {
 		// TODO Auto-generated method stub
 		Connection conn = null;
 		conn = JDBCDataSource.getConnection();
+		
+		RoleBean existBean = findByName(bean.getName());
+
+		if (existBean != null) {
+			throw new DuplicateRecordException("role name already exist");
+		}
+		
+		
 
 		try {
 			conn.setAutoCommit(false);
@@ -63,6 +71,13 @@ public class RoleModel extends BaseModel<RoleBean> {
 	
 	
 	
-	
+	public RoleBean findByName(String name) {
+
+		RoleBean bean = findByUniqueColumn("name", name);
+
+		return bean;
+
+	}
+
 	
 }

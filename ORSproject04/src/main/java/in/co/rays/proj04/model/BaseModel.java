@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import in.co.rays.proj04.bean.BaseBean;
 import in.co.rays.proj04.expection.ApplicationException;
@@ -85,8 +87,65 @@ public abstract class BaseModel<T extends BaseBean> {
 		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}
+	}
 		
-		
+		public T findByUniqueColumn(String column, String value) throws ApplicationException {
 
+			
+			StringBuffer sql = new StringBuffer("SELECT * FROM " + getTable() + " WHERE " + column + "='" + value + "'");
+
+			T bean = null;
+
+			Connection conn = null;
+			try {
+				conn = JDBCDataSource.getConnection();
+				PreparedStatement pstmt = conn.prepareStatement(sql.toString());
+				ResultSet rs = pstmt.executeQuery();
+				while (rs.next()) {
+					bean = getBean();
+					bean.setResultset(rs);
+				}
+				rs.close();
+			} catch (Exception e) {
+				
+				throw new ApplicationException("Exception : Exception in getting User by emailId");
+			} finally {
+				JDBCDataSource.closeConnection(conn);
+			}
+			
+			return bean;
+		
+		}
+		public List<T> list(int pageNo, int pageSize) throws ApplicationException {
+
+			ArrayList<T> list = new ArrayList<T>();
+			Connection conn = null;
+
+			StringBuffer sql = new StringBuffer("select * from " + getTable());
+
+			if (pageSize > 0) {
+				pageNo = (pageNo - 1) * pageSize;
+				sql.append(" limit " + pageNo + "," + pageSize);
+			}
+
+			try {
+				conn = JDBCDataSource.getConnection();
+				PreparedStatement pstmt = conn.prepareStatement(sql.toString());
+				ResultSet rs = pstmt.executeQuery();
+				while (rs.next()) {
+					T bean = getBean();
+					bean.setResultset(rs);
+					list.add(bean);
+				}
+				rs.close();
+			} catch (Exception e) {
+				e.printStackTrace();
+				throw new ApplicationException("Exception : Exception in getting list of users");
+			} finally {
+				JDBCDataSource.closeConnection(conn);
+			}
+			return list;
+
+		
 	}
 }

@@ -22,8 +22,8 @@ public final class JDBCDataSource {
 // hain taaki poore application mein JDBCDataSource ka sirf ek hi object create ho aur hum usi object ko baar-baar reuse kar sakein.
 
 		cpds = new ComboPooledDataSource();
-		
-		//cpds database ke multiple connections ka ek pool maintain karta hai. 
+
+		// cpds database ke multiple connections ka ek pool maintain karta hai.
 
 		try {
 			cpds.setDriverClass(rb.getString("driver"));

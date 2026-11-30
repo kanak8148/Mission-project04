@@ -1,5 +1,8 @@
 package in.co.rays.proj04.bean;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 public class RoleBean extends BaseBean {
 
 	private String name;
@@ -20,5 +23,15 @@ public class RoleBean extends BaseBean {
 	public void setDescription(String description) {
 		this.description = description;
 	}
-
+	
+	@Override
+	public void setResultset(ResultSet rs) {
+		try {
+			super.setResultset(rs);
+			this.setName(rs.getString(2));
+			this.setDescription(rs.getString(3));
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+}
 }
