@@ -33,19 +33,17 @@ public class RoleModel extends BaseModel<RoleBean> {
 		// TODO Auto-generated method stub
 		Connection conn = null;
 		conn = JDBCDataSource.getConnection();
-		
+
 		RoleBean existBean = findByName(bean.getName());
 
 		if (existBean != null) {
 			throw new DuplicateRecordException("role name already exist");
 		}
-		
-		
 
 		try {
 			conn.setAutoCommit(false);
 			PreparedStatement pstmt = conn.prepareStatement("INSERT INTO " + getTable() + " VALUES (?,?,?,?,?,?,?)");
-			
+
 			pstmt.setInt(1, nextPK());
 			pstmt.setString(2, bean.getName());
 			pstmt.setString(3, bean.getDescription());
@@ -60,17 +58,14 @@ public class RoleModel extends BaseModel<RoleBean> {
 			e.printStackTrace();
 			// TODO Auto-generated catch block
 			JDBCDataSource.trnRollBack(conn);
-			
-		}finally {
+
+		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}
-		
 
 		return bean.getId();
 	}
-	
-	
-	
+
 	public RoleBean findByName(String name) {
 
 		RoleBean bean = findByUniqueColumn("name", name);
@@ -79,5 +74,24 @@ public class RoleModel extends BaseModel<RoleBean> {
 
 	}
 
-	
+	@Override
+	public String getWhereClause(RoleBean bean) {
+
+		StringBuffer sql = new StringBuffer("");
+
+		if (bean != null) {
+			if (bean.getId() > 0) {
+				sql.append(" and id = " + bean.getId());
+			}
+			if (bean.getName() != null && bean.getName().length() > 0) {
+				sql.append(" and name like '" + bean.getName() + "%'");
+			}
+			if (bean.getDescription() != null && bean.getDescription().length() > 0) {
+				sql.append(" and description like '" + bean.getDescription() + "%'");
+			}
+		}
+
+		return sql.toString();
+	}
+
 }

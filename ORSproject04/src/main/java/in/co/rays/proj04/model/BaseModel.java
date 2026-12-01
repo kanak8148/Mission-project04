@@ -23,6 +23,8 @@ public abstract class BaseModel<T extends BaseBean> {
 	public abstract String getTable();
 
 	public abstract T getBean();
+	
+	public abstract String getWhereClause(T bean);
 
 	public Integer nextPK() throws DatabaseException {
 
@@ -116,6 +118,42 @@ public abstract class BaseModel<T extends BaseBean> {
 			return bean;
 		
 		}
+		//Serch Method with pagination + with filter
+		public List<T> search(T bean, int pageNo, int pageSize) throws ApplicationException {
+
+			ArrayList<T> list = new ArrayList<T>();
+			Connection conn = null;
+			StringBuffer sql = new StringBuffer("select * from " + getTable() + " where 1=1");
+
+			// add search filter from child
+		sql.append(this.getWhereClause(bean));
+
+			if (pageSize > 0) {
+				pageNo = (pageNo - 1) * pageSize; // <==== index formula
+				sql.append(" Limit " + pageNo + ", " + pageSize);
+			}
+			System.out.println("sql===> " + sql.toString());
+			try {
+				conn = JDBCDataSource.getConnection();
+				PreparedStatement pstmt = conn.prepareStatement(sql.toString());
+				ResultSet rs = pstmt.executeQuery();
+				while (rs.next()) {
+					bean = getBean();
+					bean.setResultset(rs);
+					list.add(bean);
+				}
+				rs.close();
+			} catch (Exception e) {
+				e.printStackTrace();
+				throw new ApplicationException("Exception : Exception in search(bean, pageNo, pageSize)");
+			} finally {
+				JDBCDataSource.closeConnection(conn);
+			}
+
+			return list;
+		}
+		
+		//Serch Method with pagination
 		public List<T> list(int pageNo, int pageSize) throws ApplicationException {
 
 			ArrayList<T> list = new ArrayList<T>();
@@ -146,6 +184,10 @@ public abstract class BaseModel<T extends BaseBean> {
 			}
 			return list;
 
-		
-	}
+		}
+		//list methos without pagination or filter 
+		public List<T> list() throws ApplicationException {
+			return list(0, 0);
+		}
+
 }
