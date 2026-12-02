@@ -82,8 +82,9 @@ public class UserBean extends BaseBean {
 	@Override
 	public void setResultset(ResultSet rs) {
 		// TODO Auto-generated method stub
-		super.setResultset(rs);
+		
 		try {
+			super.setResultset(rs);
 			this.setFirstName(rs.getString(2));
 			this.setLastName(rs.getString(3));
 			this.setLogin(rs.getString(4));

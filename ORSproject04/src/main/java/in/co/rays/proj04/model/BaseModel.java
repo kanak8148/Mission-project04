@@ -37,10 +37,13 @@ public abstract class BaseModel<T extends BaseBean> {
 			ResultSet rs = pstmt.executeQuery();
 			while (rs.next()) {
 				pk = rs.getInt(1);
+				System.out.println("max id is: " + pk);
+
 			}
 			rs.close();
 
 		} catch (SQLException e) {
+			e.printStackTrace();
 			throw new DatabaseException("Exception : Exception in getting PK");
 		} finally {
 			JDBCDataSource.closeConnection(conn);

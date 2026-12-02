@@ -14,18 +14,25 @@ public class UserModel extends BaseModel<UserBean> {
 	@Override
 	public long add(UserBean bean) throws ApplicationException, DuplicateRecordException {
 		Connection conn = null;
-		conn = JDBCDataSource.getConnection();
+
 		UserBean existBean = findByLogin(bean.getLogin());
 
 		if (existBean != null) {
 			throw new DuplicateRecordException("Login id already exists");
 		}
 		try {
-			conn.setAutoCommit(false);
-			PreparedStatement pstmt = conn
-					.prepareStatement("INSERT INTO " + getTable() + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
+			
+			conn = JDBCDataSource.getConnection();
 
-			pstmt.setInt(1, nextPK());
+			conn.setAutoCommit(false);
+		
+			String sql = "insert into " + getTable() + " values(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+		
+			PreparedStatement pstmt = conn.prepareStatement(sql);
+			
+			System.out.println(sql);
+
+			pstmt.setLong(1, nextPK());
 			pstmt.setString(2, bean.getFirstName());
 			pstmt.setString(3, bean.getLastName());
 			pstmt.setString(4, bean.getLogin());
@@ -38,14 +45,12 @@ public class UserModel extends BaseModel<UserBean> {
 			pstmt.setString(11, bean.getModifiedBy());
 			pstmt.setTimestamp(12, bean.getCreatedDatetime());
 			pstmt.setTimestamp(13, bean.getModifiedDatetime());
-
-			pstmt.executeUpdate();
+			int i = pstmt.executeUpdate();
+			System.out.println("record inserted successfully : " + i);
 			conn.commit();
-		} catch (SQLException e) {
+		} catch (Exception e) {
 			e.printStackTrace();
-			// TODO Auto-generated catch block
 			JDBCDataSource.trnRollBack(conn);
-
 		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}
