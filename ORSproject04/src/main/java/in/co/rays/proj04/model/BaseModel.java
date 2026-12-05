@@ -107,8 +107,8 @@ public abstract class BaseModel<T extends BaseBean> {
 				PreparedStatement pstmt = conn.prepareStatement(sql.toString());
 				ResultSet rs = pstmt.executeQuery();
 				while (rs.next()) {
-					bean = getBean();
-					bean.setResultset(rs);
+					bean = getBean();//Bean Ka object Create Kiya 
+					bean.setResultset(rs);// Resultset se data nikala Or bean mey store kiya
 				}
 				rs.close();
 			} catch (Exception e) {
