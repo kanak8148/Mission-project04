@@ -2,11 +2,14 @@ package in.co.rays.proj04.model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.util.HashMap;
 
 import in.co.rays.proj04.bean.UserBean;
 import in.co.rays.proj04.expection.ApplicationException;
 import in.co.rays.proj04.expection.DuplicateRecordException;
+import in.co.rays.proj04.util.EmailBuilder;
+import in.co.rays.proj04.util.EmailMessage;
+import in.co.rays.proj04.util.EmailUtility;
 import in.co.rays.proj04.util.JDBCDataSource;
 
 public class UserModel extends BaseModel<UserBean> {
@@ -94,13 +97,25 @@ public class UserModel extends BaseModel<UserBean> {
 		}
 	}
 
-	public Long registerUser(UserBean bean) {
+	public long register(UserBean bean) {
 
-		long id = add(bean);
-		System.out.println("userRegister succesfully");
+		long pk = add(bean);
 
-		return id;
+		HashMap<String, String> map = new HashMap<String, String>();
+		EmailMessage msg = new EmailMessage();
 
+		map.put("login", bean.getLogin());
+		map.put("password", bean.getPassword());
+
+		msg.setTo(map.get("login"));
+		msg.setSubject("User Rgistration Information");
+		msg.setMessage(EmailBuilder.getUserRegistrationMessage(map));
+		msg.setMessageType(EmailMessage.HTML_MSG);
+
+		EmailUtility.sendMail(msg);
+		System.out.println("mail send successfully");
+
+		return pk;
 	}
 
 	public UserBean findByLogin(String login) {

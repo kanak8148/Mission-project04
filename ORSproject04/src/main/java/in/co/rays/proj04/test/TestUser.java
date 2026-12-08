@@ -24,8 +24,8 @@ public class TestUser {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		bean.setFirstName("Kanak");
 		bean.setLastName("Soni");
-		bean.setLogin("kanak123");
-		bean.setPassword("Kanak@123");
+		bean.setLogin("navedahmedchowdhary27@gmail.com");
+		bean.setPassword("kanak");
 		bean.setDob(sdf.parse("2002-02-02"));
 		bean.setMobileNo("9876543210");
 		bean.setRoleId(2L);
@@ -36,7 +36,7 @@ public class TestUser {
 
 		bean.setCreatedDatetime(new Timestamp(new Date().getTime()));
 		bean.setModifiedDatetime(new Timestamp(new Date().getTime()));
-		model.add(bean);
+		model.register(bean);
 
 	}
 
