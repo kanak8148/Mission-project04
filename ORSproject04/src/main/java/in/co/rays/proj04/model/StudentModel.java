@@ -12,7 +12,7 @@ public class StudentModel extends BaseModel<StudentBean> {
 		StudentBean existbean = findbyemail(bean.getEmail());
 		
 		if(existbean != null) {
-			throw new DuplicateRecordException("")
+			throw new DuplicateRecordException("");
 		}
 
 		return 0;

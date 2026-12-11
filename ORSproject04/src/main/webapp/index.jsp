@@ -1,5 +1,7 @@
 <html>
 <body>
-<h2>Online Result Systems</h2>
+	<h2>
+		<a href="UserCtl">Click Me</a>
+	</h2>
 </body>
 </html>
